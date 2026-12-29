@@ -1,0 +1,1 @@
+# Local secrets are excluded; keep config.py on the device only.\nfirmware/config.py\n__pycache__/\n*.pyc\n
