@@ -14,6 +14,10 @@ CLIENT_ID = ubinascii.hexlify(
 MQTT_USER = config.MQTT_USER
 MQTT_PASS = config.MQTT_PASS
 
+# Keep GPS and BTS data on their existing, separate MQTT topic branches.
+MQTT_GPS_TOPIC_PREFIX = getattr(config, "MQTT_GPS_TOPIC_PREFIX", "gps").strip("/")
+MQTT_BTS_TOPIC_PREFIX = getattr(config, "MQTT_BTS_TOPIC_PREFIX", "bts").strip("/")
+
 
 # =========================
 # MQTT REMAINING LENGTH
@@ -234,7 +238,7 @@ def mqtt_publish_cache_line(line):
 
 
     topic = (
-        "gps/" +
+        MQTT_GPS_TOPIC_PREFIX + "/" +
         CLIENT_ID +
         "/location"
     )
