@@ -46,20 +46,25 @@ class BTSReceiver:
 
     @staticmethod
     def _attach_gps(record, point, network_info):
+        # Keep the original BTS publisher/server schema; only replace its GPS
+        # fields with the central node's SIM868 GNSS state.
         valid = bool(point.get("valid", False))
-        record["date"] = point.get("date", "")
-        record["ts"] = point.get("ts", "")
-        record["time"] = None
+        date = point.get("date", "")
+        stamp = point.get("ts", "")
+        gps_time = None
+        if len(date) >= 6 and len(stamp) >= 6:
+            gps_time = "20{}-{}-{}T{}:{}:{}Z".format(
+                date[4:6], date[2:4], date[0:2],
+                stamp[0:2], stamp[2:4], stamp[4:6])
+        record["gps_valid"] = valid
+        record["time"] = gps_time
         record["lat"] = point.get("lat") if valid else None
         record["lon"] = point.get("lon") if valid else None
-        record["spd"] = point.get("spd") if valid else None
-        record["dir"] = point.get("dir") if valid else None
         record["alt"] = point.get("alt") if valid else None
+        record["speed_kmh"] = point.get("spd") if valid else None
+        record["course"] = point.get("dir") if valid else None
         record["sat"] = point.get("sat") if valid else None
-        record["gps_valid"] = valid
-        record["csq"] = network_info.get("csq", 0)
-        record["creg"] = network_info.get("creg", 0)
-        record["cgatt"] = network_info.get("cgatt", 0)
+        # Keep sender-side cell, signal and registration fields untouched.
         return record
 
     def _publish_or_queue(self, record, mqtt_ok):
