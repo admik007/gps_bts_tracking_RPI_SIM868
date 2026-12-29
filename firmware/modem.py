@@ -463,7 +463,7 @@ def tcp_receive(timeout=5000, expected=None):
     last_data = time.ticks_ms()
     if expected is not None and expected in response:
      break
-    if expected is None and b'\\x20\\x02' in response:
+    if expected is None and b'\x20\x02' in response:
      break
 
   # Specific MQTT acknowledgements must be awaited for the full timeout;
