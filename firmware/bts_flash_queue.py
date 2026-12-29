@@ -56,8 +56,12 @@ class BTSFlashQueue:
 
     @staticmethod
     def cell_key(record):
-        return "|".join(str(record.get(field, "")) for field in
-                        ("mcc", "mnc", "lac", "cellid"))
+        values = [record.get(field) for field in ("mcc", "mnc", "lac", "cellid")]
+        if any(value is None or value == "" for value in values):
+            return None
+        if values[3] == 0 or values[3] == "0":
+            return None
+        return "|".join(str(value) for value in values)
 
     def is_same_cell(self, device, key):
         return self.last_cells.get(device) == key
