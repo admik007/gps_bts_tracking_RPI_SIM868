@@ -82,7 +82,7 @@ class BTSFlashQueue:
             print("BTS flash queue write failed:", exc)
             return False
 
-    def flush_one(self, publish):
+    def flush_one(self, publish, topic_prefix="bts"):
         try:
             size = os.stat(QUEUE_PATH)[6]
         except OSError:
@@ -115,7 +115,7 @@ class BTSFlashQueue:
             try:
                 record = ujson.loads(first)
                 device = record.get("device", "")
-                if not publish("bts/" + str(device) + "/location", first):
+                if not publish(topic_prefix + "/" + str(device) + "/location", first):
                     return False
             except Exception as exc:
                 print("BTS queue record invalid; skipping:", exc)
