@@ -1,14 +1,12 @@
 # Copy this file to config.py on the Pico and fill in local credentials.
-# Select exactly one role: "sender" or "receiver".
-DEVICE_ROLE = "receiver"
 # SSID/PASS are used by main.py for boot-time OTA before the AP starts.
 SSID = ""
 PASS = ""
-HOST = "gps.ztk-comp.sk"
+HOST = "from_where_download_firmware"
 
 MQTT_USER = ""
 MQTT_PASS = ""
-MQTT_HOST = "mqtt.ztk-comp.sk"
+MQTT_HOST = "where_to_uload_via_mqtt"
 MQTT_PORT = 1883
 
 # Separate MQTT topic branches for GPS tracking and BTS cell data.
@@ -16,7 +14,7 @@ MQTT_GPS_TOPIC_PREFIX = "gps"
 MQTT_BTS_TOPIC_PREFIX = "bts"
 
 # Central BTS receiver AP (open network; remote publishers remain unchanged).
-BTS_AP_SSID = "BTS-TRACKING"
+BTS_AP_SSID = "wifi_AP"
 BTS_AP_IP = "192.168.4.1"
 BTS_TCP_PORT = 5000
 
