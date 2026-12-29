@@ -244,3 +244,28 @@ def mqtt_publish_cache_line(line):
         topic,
         payload
     )
+
+
+# QoS 1 publisher used by BTS messages over the existing SIM868 TCP session.
+_BTS_PACKET_ID = 0
+
+
+def mqtt_publish_qos1(topic, message, timeout=5000):
+    global _BTS_PACKET_ID
+    _BTS_PACKET_ID = (_BTS_PACKET_ID % 65535) + 1
+    packet_id = bytes((_BTS_PACKET_ID >> 8, _BTS_PACKET_ID & 0xff))
+    topic_data = mqtt_string(topic)
+    payload = message.encode() if isinstance(message, str) else message
+    body = topic_data + packet_id + payload
+    packet = b'\x32' + mqtt_length(len(body)) + body
+    try:
+        if not modem.tcp_send(packet):
+            return False
+        response = modem.tcp_receive(timeout)
+        if b'\x40\x02' + packet_id in response:
+            return True
+        print("MQTT QoS1 PUBACK missing:", response)
+        return False
+    except Exception as exc:
+        print("MQTT QoS1 publish error:", exc)
+        return False
