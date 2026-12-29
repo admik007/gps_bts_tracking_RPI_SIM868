@@ -71,7 +71,7 @@ class BTSReceiver:
         device = str(record["device"])
         key = self.queue.cell_key(record)
         payload = ujson.dumps(record)
-        topic = "bts/" + device + "/location"
+        topic = mqtt.MQTT_BTS_TOPIC_PREFIX + "/" + device + "/location"
         if mqtt_ok:
             if mqtt.mqtt_publish_qos1(topic, payload):
                 if key is not None:
@@ -146,4 +146,7 @@ class BTSReceiver:
         return mqtt_ok
 
     def flush(self):
-        return self.queue.flush_one(mqtt.mqtt_publish_qos1)
+        return self.queue.flush_one(
+            mqtt.mqtt_publish_qos1,
+            mqtt.MQTT_BTS_TOPIC_PREFIX
+        )
