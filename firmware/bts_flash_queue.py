@@ -3,6 +3,7 @@ import os
 import ujson
 
 QUEUE_PATH = "bts_pending.jsonl"
+OFFSET_PATH = "bts_pending.offset"
 STATE_PATH = "bts_cell_state.json"
 MAX_QUEUE_BYTES = 512 * 1024
 
@@ -38,21 +39,7 @@ def _atomic_json(path, value):
 class BTSFlashQueue:
     def __init__(self):
         self.last_cells = _read_json(STATE_PATH, {})
-        self._recover_queue()
         print("BTS flash queue ready; max bytes:", MAX_QUEUE_BYTES)
-
-    def _recover_queue(self):
-        try:
-            os.stat(QUEUE_PATH)
-            return
-        except OSError:
-            pass
-        for suffix in (".new", ".bak"):
-            try:
-                os.rename(QUEUE_PATH + suffix, QUEUE_PATH)
-                return
-            except OSError:
-                pass
 
     @staticmethod
     def cell_key(record):
@@ -67,7 +54,7 @@ class BTSFlashQueue:
         return self.last_cells.get(device) == key
 
     def remember_cell(self, device, key):
-        if self.is_same_cell(device, key):
+        if key is None or self.is_same_cell(device, key):
             return
         updated = dict(self.last_cells)
         updated[device] = key
@@ -75,6 +62,8 @@ class BTSFlashQueue:
         self.last_cells = updated
 
     def append_transition(self, device, key, payload):
+        if key is None:
+            return True
         line = payload + "\n"
         try:
             current = os.stat(QUEUE_PATH)[6]
@@ -95,49 +84,53 @@ class BTSFlashQueue:
 
     def flush_one(self, publish):
         try:
-            src = open(QUEUE_PATH, "r")
+            size = os.stat(QUEUE_PATH)[6]
         except OSError:
             return True
-        first = src.readline()
-        if not first:
-            src.close()
+        offset = _read_json(OFFSET_PATH, 0)
+        if not isinstance(offset, int) or offset < 0:
+            offset = 0
+        if offset >= size:
             try:
                 os.remove(QUEUE_PATH)
             except OSError:
                 pass
+            try:
+                os.remove(OFFSET_PATH)
+            except OSError:
+                pass
             return True
+        try:
+            with open(QUEUE_PATH, "r") as src:
+                src.seek(offset)
+                first = src.readline()
+                next_offset = src.tell()
+        except Exception as exc:
+            print("BTS queue read failed:", exc)
+            return False
+        if not first:
+            return False
         first = first.strip()
         if first:
             try:
                 record = ujson.loads(first)
                 device = record.get("device", "")
                 if not publish("bts/" + str(device) + "/location", first):
-                    src.close()
                     return False
             except Exception as exc:
-                print("BTS queue record invalid; dropping:", exc)
-        temp, backup = QUEUE_PATH + ".new", QUEUE_PATH + ".bak"
+                print("BTS queue record invalid; skipping:", exc)
         try:
-            with open(temp, "w") as out:
-                while True:
-                    line = src.readline()
-                    if not line:
-                        break
-                    out.write(line)
-                out.flush()
-        finally:
-            src.close()
-        try:
-            os.remove(backup)
-        except OSError:
-            pass
-        try:
-            os.rename(QUEUE_PATH, backup)
-        except OSError:
-            pass
-        os.rename(temp, QUEUE_PATH)
-        try:
-            os.remove(backup)
-        except OSError:
-            pass
+            _atomic_json(OFFSET_PATH, next_offset)
+        except Exception as exc:
+            print("BTS queue cursor update failed:", exc)
+            return False
+        if next_offset >= size:
+            try:
+                os.remove(QUEUE_PATH)
+            except OSError:
+                pass
+            try:
+                os.remove(OFFSET_PATH)
+            except OSError:
+                pass
         return True
