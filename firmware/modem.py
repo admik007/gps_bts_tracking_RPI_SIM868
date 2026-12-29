@@ -398,10 +398,13 @@ def tcp_send(data):
     response += chunk
     print("SEND RX:", chunk)
     if b"SEND OK" in response:
-     # Preserve the complete modem response. A remote MQTT PUBACK may
-     # be delivered in the same UART read just before or after SEND OK.
+     # Preserve binary TCP payload even if it arrived before SEND OK.
+     # Do not keep the textual SEND OK marker in the MQTT receive buffer.
      global TCP_RX_BUFFER
-     TCP_RX_BUFFER += response
+     send_ok_pos = response.find(b"SEND OK")
+     if send_ok_pos >= 0:
+      TCP_RX_BUFFER += response[:send_ok_pos]
+      TCP_RX_BUFFER += response[send_ok_pos + len(b"SEND OK"):]
 
      print(
       "[TIME] WAIT SEND RESULT:",
@@ -451,7 +454,6 @@ def tcp_receive(timeout=5000, expected=None):
  t_start = time.ticks_ms()
  response = TCP_RX_BUFFER
  TCP_RX_BUFFER = b''
- last_data = t_start
 
  while time.ticks_diff(time.ticks_ms(), t_start) < timeout:
   if expected is not None and expected in response:
@@ -460,22 +462,13 @@ def tcp_receive(timeout=5000, expected=None):
    chunk = read_uart()
    if chunk:
     response += chunk
-    last_data = time.ticks_ms()
     if expected is not None and expected in response:
      break
     if expected is None and b'\x20\x02' in response:
      break
-
-  # Specific MQTT acknowledgements must be awaited for the full timeout;
-  # a short idle gap is not proof that the broker will not reply.
-  if (expected is None and response and
-      time.ticks_diff(time.ticks_ms(), last_data) >= 200):
-   break
-
   time.sleep_ms(1)
 
  return response
-
 
 
 # SIM868 CONFIGURATION
