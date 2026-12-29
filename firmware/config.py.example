@@ -11,6 +11,10 @@ MQTT_PASS = ""
 MQTT_HOST = "mqtt.ztk-comp.sk"
 MQTT_PORT = 1883
 
+# Separate MQTT topic branches for GPS tracking and BTS cell data.
+MQTT_GPS_TOPIC_PREFIX = "gps"
+MQTT_BTS_TOPIC_PREFIX = "bts"
+
 # Central BTS receiver AP (open network; remote publishers remain unchanged).
 BTS_AP_SSID = "BTS-TRACKING"
 BTS_AP_IP = "192.168.4.1"
