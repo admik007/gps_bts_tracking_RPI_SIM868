@@ -95,29 +95,38 @@ class BTSFlashQueue:
 
     def flush_one(self, publish):
         try:
-            with open(QUEUE_PATH, "r") as src:
-                lines = src.readlines()
+            src = open(QUEUE_PATH, "r")
         except OSError:
             return True
-        if not lines:
+        first = src.readline()
+        if not first:
+            src.close()
             try:
                 os.remove(QUEUE_PATH)
             except OSError:
                 pass
             return True
-        first = lines[0].strip()
+        first = first.strip()
         if first:
             try:
                 record = ujson.loads(first)
                 device = record.get("device", "")
                 if not publish("bts/" + str(device) + "/location", first):
+                    src.close()
                     return False
             except Exception as exc:
                 print("BTS queue record invalid; dropping:", exc)
         temp, backup = QUEUE_PATH + ".new", QUEUE_PATH + ".bak"
-        with open(temp, "w") as out:
-            out.write("".join(lines[1:]))
-            out.flush()
+        try:
+            with open(temp, "w") as out:
+                while True:
+                    line = src.readline()
+                    if not line:
+                        break
+                    out.write(line)
+                out.flush()
+        finally:
+            src.close()
         try:
             os.remove(backup)
         except OSError:
