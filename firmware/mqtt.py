@@ -257,8 +257,8 @@ def mqtt_publish_qos1(topic, message, timeout=5000):
     topic_data = mqtt_string(topic)
     payload = message.encode() if isinstance(message, str) else message
     body = topic_data + packet_id + payload
-    packet = b'\\x32' + mqtt_length(len(body)) + body
-    expected = b'\\x40\\x02' + packet_id
+    packet = b'\x32' + mqtt_length(len(body)) + body
+    expected = b'\x40\x02' + packet_id
     try:
         if not modem.tcp_send(packet):
             return False
