@@ -17,7 +17,11 @@ DEVICE_ID = "".join("{:02x}".format(b) for b in machine.unique_id())
 BASE_URL = "http://" + config.HOST.rstrip("/") + "/firmware/" + DEVICE_ID + "/"
 PROTECTED = ("main.py", "config.py")
 MAX_FILE_BYTES = 70000
-LOCAL_MANIFEST = "manifest.json"
+DEVICE_ROLE = getattr(config, "DEVICE_ROLE", "receiver").strip().lower()
+if DEVICE_ROLE not in ("sender", "receiver"):
+    raise ValueError("DEVICE_ROLE must be sender or receiver")
+FIRMWARE_DIR = DEVICE_ROLE
+LOCAL_MANIFEST = FIRMWARE_DIR + "/manifest.json"
 
 
 def sha256(data):
@@ -149,25 +153,26 @@ def update_firmware():
             if len(data) > MAX_FILE_BYTES or sha256(data) != digest.lower():
                 raise ValueError("SHA256/size mismatch: %s" % name)
 
-            with open(name + ".new", "wb") as f:
+            target = FIRMWARE_DIR + "/" + name
+            with open(target + ".new", "wb") as f:
                 f.write(data)
-            staged.append(name)
+            staged.append(target)
 
         # Keep backups so failed swaps can be rolled back.
-        for name in staged:
+        for path in staged:
             try:
-                os.remove(name + ".bak")
+                os.remove(path + ".bak")
             except OSError:
                 pass
 
             try:
-                os.rename(name, name + ".bak")
-                backed_up.append(name)
+                os.rename(path, path + ".bak")
+                backed_up.append(path)
             except OSError:
                 pass  # first install
 
-            os.rename(name + ".new", name)
-            swapped.append(name)
+            os.rename(path + ".new", path)
+            swapped.append(path)
 
         save_manifest(manifest)
 
@@ -182,21 +187,21 @@ def update_firmware():
 
     except Exception:
         # Roll back all swapped files (including partial installs).
-        for name in reversed(swapped):
+        for path in reversed(swapped):
             try:
-                os.remove(name)
+                os.remove(path)
             except OSError:
                 pass
 
-        for name in reversed(backed_up):
+        for path in reversed(backed_up):
             try:
-                os.rename(name + ".bak", name)
+                os.rename(path + ".bak", path)
             except OSError:
                 pass
 
-        for name in staged:
+        for path in staged:
             try:
-                os.remove(name + ".new")
+                os.remove(path + ".new")
             except OSError:
                 pass
         try:
@@ -232,6 +237,10 @@ def boot():
     led_timer.deinit()
     led.value(0)
 
+    import sys
+    if FIRMWARE_DIR not in sys.path:
+        sys.path.insert(0, FIRMWARE_DIR)
+    print("Starting application role:", DEVICE_ROLE)
     import app
     app.run()
 

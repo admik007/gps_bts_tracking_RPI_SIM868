@@ -1,4 +1,6 @@
-# Copy to config.py and fill in the local credentials.
+# Copy this file to config.py on the Pico and fill in local credentials.
+# Select exactly one role: "sender" or "receiver".
+DEVICE_ROLE = "receiver"
 # SSID/PASS are used by main.py for boot-time OTA before the AP starts.
 SSID = ""
 PASS = ""
@@ -16,3 +18,11 @@ BTS_TCP_PORT = 5000
 
 # No SD card is mounted on the combined central tracker.
 SD_LOGGING = False
+
+# Sender SIM868 settings (used only when DEVICE_ROLE = "sender").
+MODEM_UART = 0
+MODEM_TX = 0
+MODEM_RX = 1
+MODEM_BAUD = 115200
+PWRKEY_PIN = 14
+SAMPLE_SECONDS = 5
