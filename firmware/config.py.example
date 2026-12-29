@@ -1,10 +1,18 @@
+# Copy to config.py and fill in the local credentials.
+# SSID/PASS are used by main.py for boot-time OTA before the AP starts.
 SSID = ""
 PASS = ""
-HOST = ""
+HOST = "gps.ztk-comp.sk"
 
 MQTT_USER = ""
 MQTT_PASS = ""
-MQTT_HOST = ""
+MQTT_HOST = "mqtt.ztk-comp.sk"
 MQTT_PORT = 1883
 
+# Central BTS receiver AP (open network; remote publishers remain unchanged).
+BTS_AP_SSID = "BTS-TRACKING"
+BTS_AP_IP = "192.168.4.1"
+BTS_TCP_PORT = 5000
+
+# No SD card is mounted on the combined central tracker.
 SD_LOGGING = False
