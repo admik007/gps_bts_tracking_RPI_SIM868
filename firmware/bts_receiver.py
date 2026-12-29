@@ -74,9 +74,10 @@ class BTSReceiver:
         topic = "bts/" + device + "/location"
         if mqtt_ok:
             if mqtt.mqtt_publish_qos1(topic, payload):
-                self.queue.remember_cell(device, key)
+                if key is not None:
+                    self.queue.remember_cell(device, key)
                 return True, True
-            if self.queue.is_same_cell(device, key):
+            if key is None or self.queue.is_same_cell(device, key):
                 return True, False
             if self.queue.append_transition(device, key, payload):
                 return True, False
