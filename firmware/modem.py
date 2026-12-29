@@ -398,14 +398,10 @@ def tcp_send(data):
     response += chunk
     print("SEND RX:", chunk)
     if b"SEND OK" in response:
-     # Preserve any TCP payload that arrived in the same UART read
-     # as SEND OK. MQTT CONNACK can arrive immediately after the
-     # CONNECT packet and must not be discarded here.
+     # Preserve the complete modem response. A remote MQTT PUBACK may
+     # be delivered in the same UART read just before or after SEND OK.
      global TCP_RX_BUFFER
-     send_ok_pos = response.find(b"SEND OK") + len(b"SEND OK")
-     trailing = response[send_ok_pos:]
-     if trailing:
-      TCP_RX_BUFFER += trailing
+     TCP_RX_BUFFER += response
 
      print(
       "[TIME] WAIT SEND RESULT:",
