@@ -445,7 +445,7 @@ def tcp_send(data):
  return False
 
 
-def tcp_receive(timeout=5000):
+def tcp_receive(timeout=5000, expected=None):
  global TCP_RX_BUFFER
 
  t_start = time.ticks_ms()
@@ -454,27 +454,28 @@ def tcp_receive(timeout=5000):
  last_data = t_start
 
  while time.ticks_diff(time.ticks_ms(), t_start) < timeout:
+  if expected is not None and expected in response:
+   break
   if gsm_module.any():
    chunk = read_uart()
    if chunk:
     response += chunk
     last_data = time.ticks_ms()
-
-    # MQTT CONNACK is four bytes. It can be raw or wrapped in
-    # SIM800/SIM868 +IPD framing; searching the accumulated bytes
-    # works in both cases.
-    if b'\x20\x02' in response:
+    if expected is not None and expected in response:
+     break
+    if expected is None and b'\\x20\\x02' in response:
      break
 
-  # Once some data arrived, allow a short quiet period so that a
-  # fragmented UART response can complete without waiting the full
-  # timeout.
-  if response and time.ticks_diff(time.ticks_ms(), last_data) >= 200:
+  # Specific MQTT acknowledgements must be awaited for the full timeout;
+  # a short idle gap is not proof that the broker will not reply.
+  if (expected is None and response and
+      time.ticks_diff(time.ticks_ms(), last_data) >= 200):
    break
 
   time.sleep_ms(1)
 
  return response
+
 
 
 # SIM868 CONFIGURATION
