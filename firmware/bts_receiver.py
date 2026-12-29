@@ -52,7 +52,7 @@ class BTSReceiver:
         date = point.get("date", "")
         stamp = point.get("ts", "")
         gps_time = None
-        if len(date) >= 6 and len(stamp) >= 6:
+        if valid and len(date) >= 6 and len(stamp) >= 6:
             gps_time = "20{}-{}-{}T{}:{}:{}Z".format(
                 date[4:6], date[2:4], date[0:2],
                 stamp[0:2], stamp[2:4], stamp[4:6])
@@ -81,7 +81,7 @@ class BTSReceiver:
             if self.queue.append_transition(device, key, payload):
                 return True, False
             return False, False
-        if self.queue.is_same_cell(device, key):
+        if key is None or self.queue.is_same_cell(device, key):
             return True, False
         if self.queue.append_transition(device, key, payload):
             return True, False
