@@ -161,7 +161,7 @@ def run():
             # ONLINE STATUS
             # =========================
             mqtt.mqtt_publish(
-                "gps/" + mqtt.CLIENT_ID + "/status",
+                mqtt.MQTT_GPS_TOPIC_PREFIX + "/" + mqtt.CLIENT_ID + "/status",
                 json.dumps({
                     "id": mqtt.CLIENT_ID,
                     "msg": "online"
@@ -370,7 +370,7 @@ def run():
             try:
                 lcd_data_state = "SENDING"
                 result = mqtt.mqtt_publish(
-                    "gps/" + mqtt.CLIENT_ID + "/location",
+                    mqtt.MQTT_GPS_TOPIC_PREFIX + "/" + mqtt.CLIENT_ID + "/location",
                     message
                 )
     
@@ -392,7 +392,7 @@ def run():
                             sent = logger.flush_pending(
                                 mqtt_publish=mqtt.mqtt_publish,
                                 topic=(
-                                    "gps/" +
+                                    mqtt.MQTT_GPS_TOPIC_PREFIX + "/" +
                                     mqtt.CLIENT_ID +
                                     "/location"
                                 ),
@@ -411,7 +411,7 @@ def run():
                         try:
                             flash_sent = flash_logger.flush_pending(
                                 mqtt_publish=mqtt.mqtt_publish,
-                                topic="gps/" + mqtt.CLIENT_ID + "/location",
+                                topic=mqtt.MQTT_GPS_TOPIC_PREFIX + "/" + mqtt.CLIENT_ID + "/location",
                                 device_id=mqtt.CLIENT_ID,
                                 batch_size=PENDING_BATCH_SIZE
                             )
@@ -528,7 +528,7 @@ def run():
                                 # -------------------------------------
     
                                 mqtt.mqtt_publish(
-                                    "gps/" +
+                                    mqtt.MQTT_GPS_TOPIC_PREFIX + "/" +
                                     mqtt.CLIENT_ID +
                                     "/status",
                                     json.dumps({
@@ -551,7 +551,7 @@ def run():
                                                 mqtt_publish=
                                                 mqtt.mqtt_publish,
                                                 topic=(
-                                                    "gps/" +
+                                                    mqtt.MQTT_GPS_TOPIC_PREFIX + "/" +
                                                     mqtt.CLIENT_ID +
                                                     "/location"
                                                 ),
@@ -650,7 +650,7 @@ def run():
                                         "MQTT restored"
                                     )
                                     mqtt.mqtt_publish(
-                                        "gps/" +
+                                        mqtt.MQTT_GPS_TOPIC_PREFIX + "/" +
                                         mqtt.CLIENT_ID +
                                         "/status",
                                         json.dumps({
@@ -670,7 +670,7 @@ def run():
                                                     mqtt.mqtt_publish,
     
                                                     topic=(
-                                                        "gps/" +
+                                                        mqtt.MQTT_GPS_TOPIC_PREFIX + "/" +
                                                         mqtt.CLIENT_ID +
                                                         "/location"
                                                     ),
