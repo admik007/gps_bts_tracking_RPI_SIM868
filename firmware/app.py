@@ -11,6 +11,7 @@ def run():
     import json
     import gc
     import config
+    from bts_receiver import BTSReceiver
     
     BOOT_TIME = utime.ticks_ms()
     UPTIME_LOG_INTERVAL_MS = 60 * 60 * 1000
@@ -179,6 +180,10 @@ def run():
     # Start GNSS even if GSM registration / GPRS initialization failed.
     gps.start()
 
+    # Central BTS AP/TCP gateway; SIM868 mobile data remains independent.
+    bts_receiver = BTSReceiver()
+    bts_receiver.start()
+
     # Optional Waveshare Pico-LCD-1.44 status display (SPI1, GP8-GP13).
     lcd = None
     lcd_data_state = "WAITING"
@@ -267,6 +272,9 @@ def run():
         # GPS READ
         # =====================================================
         point = gps.read()
+        mqtt_ok = bts_receiver.poll(point, network_info, mqtt_ok)
+        if mqtt_ok:
+            mqtt_ok = bts_receiver.flush()
         record = None
         rtc_now = gps.gps_datetime()
         rtc_date, rtc_ts = gps.rtc_fields()
