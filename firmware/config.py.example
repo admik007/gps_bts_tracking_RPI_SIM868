@@ -21,7 +21,7 @@ BTS_TCP_PORT = 5000
 # No SD card is mounted on the combined central tracker.
 SD_LOGGING = False
 
-# Sender SIM868 settings (used only when DEVICE_ROLE = "sender").
+# Sender SIM868 settings
 MODEM_UART = 0
 MODEM_TX = 0
 MODEM_RX = 1
