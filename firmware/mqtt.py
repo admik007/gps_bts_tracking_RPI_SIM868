@@ -250,7 +250,7 @@ def mqtt_publish_cache_line(line):
 _BTS_PACKET_ID = 0
 
 
-def mqtt_publish_qos1(topic, message, timeout=5000):
+def mqtt_publish_qos1(topic, message, timeout=2000):
     global _BTS_PACKET_ID
     _BTS_PACKET_ID = (_BTS_PACKET_ID % 65535) + 1
     packet_id = bytes((_BTS_PACKET_ID >> 8, _BTS_PACKET_ID & 0xff))
