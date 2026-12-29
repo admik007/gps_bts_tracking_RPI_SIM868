@@ -38,7 +38,7 @@ Nginx already routes requests by Pico `device_id`:
 
 The Pico requests the same URL shape for every device:
 
-`/firmware/<device_id>/manifest.json`
+`/<device_id>/manifest.json`
 
 The shared bootloader downloads files from that routed directory and installs them into the local role directory (`sender/` or `receiver/`). The role directory is added to MicroPython's import path before loading its `app.py`.
 

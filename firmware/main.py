@@ -14,7 +14,7 @@ import ubinascii
 import config
 
 DEVICE_ID = "".join("{:02x}".format(b) for b in machine.unique_id())
-BASE_URL = "http://" + config.HOST.rstrip("/") + "/firmware/" + DEVICE_ID + "/"
+BASE_URL = "http://" + config.HOST.rstrip("/") + "/" + DEVICE_ID + "/"
 PROTECTED = ("main.py", "config.py")
 MAX_FILE_BYTES = 70000
 DEVICE_ROLE = getattr(config, "DEVICE_ROLE", "receiver").strip().lower()
